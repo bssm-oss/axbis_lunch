@@ -20,9 +20,9 @@ interface WeeklyMenuCarouselProps {
 
 // 코스별 불릿 색상 (단색, 장식 없이 구분용)
 const COURSE_DOTS: Record<string, string> = {
-    "A코스": "bg-amber-400",
-    "B코스": "bg-sky-400",
-    "공통": "bg-emerald-400",
+    "A코스": "bg-amber-500",
+    "B코스": "bg-sky-500",
+    "공통": "bg-emerald-500",
 };
 
 const FALLBACK_DOT = "bg-neutral-400";
@@ -101,7 +101,7 @@ export default function WeeklyMenuCarousel({
             {/* 메뉴 기간 배지 */}
             {period && (
                 <div className="flex justify-center">
-                    <span className="rounded-full border border-white/10 bg-white/[0.05] px-3.5 py-1 text-xs font-medium text-neutral-400 backdrop-blur-xl">
+                    <span className="rounded-full border border-neutral-200 bg-white/70 px-3.5 py-1 text-xs font-medium text-neutral-500 backdrop-blur-xl">
                         {period} 메뉴
                     </span>
                 </div>
@@ -115,15 +115,15 @@ export default function WeeklyMenuCarousel({
                         onClick={() => scrollToIndex(index)}
                         className={`flex shrink-0 flex-col items-center rounded-2xl px-4 py-2.5 backdrop-blur-xl transition-all ${
                             activeIndex === index
-                                ? "bg-white text-neutral-900"
-                                : "border border-white/10 bg-white/[0.05] text-neutral-400 hover:bg-white/[0.1] hover:text-neutral-200"
+                                ? "bg-neutral-900 text-white shadow-md"
+                                : "border border-neutral-200 bg-white/70 text-neutral-500 hover:bg-white hover:text-neutral-800"
                         }`}
                     >
                         <span
                             className={`text-[11px] ${
                                 activeIndex === index
-                                    ? "text-neutral-500"
-                                    : "text-neutral-500"
+                                    ? "text-neutral-400"
+                                    : "text-neutral-400"
                             }`}
                         >
                             {data.date}
@@ -150,28 +150,28 @@ export default function WeeklyMenuCarousel({
                             className="w-full flex-shrink-0 snap-center"
                         >
                             <div
-                                className={`rounded-3xl border bg-white/[0.05] p-6 backdrop-blur-xl transition-all duration-300 sm:p-8 ${
+                                className={`rounded-3xl border bg-white/70 p-6 shadow-sm backdrop-blur-xl transition-all duration-300 sm:p-8 ${
                                     isToday
-                                        ? "border-white/25 bg-white/[0.09]"
-                                        : "border-white/10"
+                                        ? "border-neutral-900/25 bg-white/90"
+                                        : "border-neutral-200"
                                 } ${isActive ? "opacity-100" : "opacity-60"}`}
                             >
                                 {/* 카드 헤더 */}
-                                <div className="flex items-center justify-between border-b border-white/[0.07] pb-4">
+                                <div className="flex items-center justify-between border-b border-neutral-100 pb-4">
                                     <div className="flex items-center gap-2.5">
-                                        <h2 className="text-xl font-bold text-white">
+                                        <h2 className="text-xl font-bold text-neutral-900">
                                             {data.day}요일{" "}
                                             <span className="text-sm font-normal text-neutral-500">
                                                 ({data.date})
                                             </span>
                                         </h2>
                                         {isToday && (
-                                            <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-neutral-900">
+                                            <span className="rounded-full bg-neutral-900 px-2.5 py-0.5 text-[11px] font-bold text-white">
                                                 오늘
                                             </span>
                                         )}
                                     </div>
-                                    <span className="text-xs tabular-nums text-neutral-600">
+                                    <span className="text-xs tabular-nums text-neutral-400">
                                         {index + 1} / {weeklyData.length}
                                     </span>
                                 </div>
@@ -182,7 +182,7 @@ export default function WeeklyMenuCarousel({
                                         ([courseName, items], courseIdx) => (
                                             <div
                                                 key={courseName}
-                                                className={`rounded-2xl bg-white/[0.03] p-4 ring-1 ring-white/[0.06] ${
+                                                className={`rounded-2xl bg-neutral-50/80 p-4 ring-1 ring-neutral-200/70 ${
                                                     courseName === "공통"
                                                         ? "md:col-span-2"
                                                         : ""
@@ -196,11 +196,11 @@ export default function WeeklyMenuCarousel({
                                                             ] ?? FALLBACK_DOT
                                                         }`}
                                                     />
-                                                    <h3 className="text-sm font-bold text-neutral-200">
+                                                    <h3 className="text-sm font-bold text-neutral-800">
                                                         {courseName}
                                                     </h3>
                                                 </div>
-                                                <ul className="space-y-2 text-[15px] text-neutral-300">
+                                                <ul className="space-y-2 text-[15px] text-neutral-700">
                                                     {items.map(
                                                         (item, idx) => (
                                                             <li
@@ -215,7 +215,7 @@ export default function WeeklyMenuCarousel({
                                                                     }ms`,
                                                                 }}
                                                             >
-                                                                <span className="mr-3 h-px w-3 shrink-0 bg-white/20" />
+                                                                <span className="mr-3 h-px w-3 shrink-0 bg-neutral-300" />
                                                                 {item}
                                                             </li>
                                                         ),

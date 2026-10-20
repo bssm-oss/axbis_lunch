@@ -9,8 +9,8 @@
 }
 
 :root {
-  --background: #0a0a0c;
-  --foreground: #f4f4f5;
+  --background: #f5f5f7;
+  --foreground: #171717;
 }
 
 body {
@@ -21,7 +21,7 @@ body {
 }
 
 ::selection {
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(23, 23, 23, 0.12);
 }
 
 /* 등장 애니메이션 (메뉴 아이템 스태거용) */
