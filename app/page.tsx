@@ -1,8 +1,12 @@
 import { Suspense } from "react";
 import { GetWeeklyLunch } from "./api/menu";
 import WeeklyMenuCarousel from "./WeeklyMenuCarousel";
+import RefreshMenuButton from "./RefreshMenuButton";
 
 export const dynamic = "force-dynamic";
+
+// 수동 갱신 버튼의 Server Action이 백엔드 크롤링(최대 60초)을 기다리므로 타임아웃 상향
+export const maxDuration = 60;
 
 async function MenuList() {
   // GetWeeklyLunch()가 DayMenu[] 데이터 배열을 반환하도록 API 구성
@@ -33,6 +37,7 @@ export default function Home() {
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             이번 주 점심 메뉴
           </h1>
+          <RefreshMenuButton />
         </div>
 
         <Suspense fallback={<MenuLoadingFallback />}>

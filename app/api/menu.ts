@@ -1,5 +1,8 @@
 import { DayMenu, MealResponse } from "../type/courses";
 
+// 백엔드(구내식 크롤러) API 기본 주소
+export const MENU_API_BASE_URL = "https://axbis-menu.vercel.app";
+
 const REVALIDATE_TIME = 3600; // 1시간 (CI가 매일 아침 10시에 메뉴 갱신하므로 최대 1시간 지연만 허용)
 
 /**
@@ -37,7 +40,7 @@ export const GetWeeklyLunch = async (): Promise<DayMenu[]> => {
                 },
             };
 
-        const response = await fetch("https://axbis-menu.vercel.app/meal", fetchOptions);
+        const response = await fetch(`${MENU_API_BASE_URL}/meal`, fetchOptions);
 
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
