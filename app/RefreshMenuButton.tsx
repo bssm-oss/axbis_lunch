@@ -53,10 +53,11 @@ export default function RefreshMenuButton() {
             <button
                 onClick={handleRefresh}
                 disabled={isPending}
-                className="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all hover:bg-neutral-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60"
+                aria-label="메뉴 강제 갱신"
+                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-5 py-2.5 text-sm font-semibold text-neutral-100 backdrop-blur-xl transition-all hover:bg-white/[0.1] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
                 {isPending ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin text-neutral-300" />
                 ) : (
                     <RefreshCw className="h-4 w-4" />
                 )}
@@ -64,7 +65,7 @@ export default function RefreshMenuButton() {
             </button>
 
             {isPending && (
-                <p className="text-xs text-neutral-400">
+                <p className="text-xs text-neutral-500">
                     이미지 분석이 포함되어 최대 1분까지 걸릴 수 있습니다
                 </p>
             )}
@@ -72,7 +73,9 @@ export default function RefreshMenuButton() {
             {!isPending && status !== "idle" && (
                 <p
                     className={`text-xs font-medium ${
-                        status === "success" ? "text-emerald-600" : "text-red-600"
+                        status === "success"
+                            ? "text-emerald-400"
+                            : "text-red-400"
                     }`}
                 >
                     {statusMessage}

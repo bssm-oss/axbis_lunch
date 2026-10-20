@@ -34,3 +34,10 @@ export interface DayMenu {
     isToday?: boolean;
     courses: Courses;
 }
+
+// GetWeeklyLunch 반환 타입: 요일 배열 + 메뉴 기간/게시일 메타데이터
+export interface WeeklyMenuPayload {
+    days: DayMenu[];
+    period: string; // 예: "26.10.19~10.23"
+    postDate: string; // 예: "2026-10-20" (메뉴 게시물 작성일)
+}

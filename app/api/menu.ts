@@ -1,4 +1,4 @@
-import { DayMenu, MealResponse } from "../type/courses";
+import { DayMenu, MealResponse, WeeklyMenuPayload } from "../type/courses";
 
 // 백엔드(구내식 크롤러) API 기본 주소
 export const MENU_API_BASE_URL = "https://axbis-menu.vercel.app";
@@ -28,17 +28,19 @@ const getTodayKSTString = (kstDate: Date): string => {
     return `${y}-${m}-${d}`;
 };
 
-export const GetWeeklyLunch = async (): Promise<DayMenu[]> => {
+export const GetWeeklyLunch = async (): Promise<WeeklyMenuPayload> => {
+    const empty: WeeklyMenuPayload = { days: [], period: "", postDate: "" };
+
     try {
         const isMonday = isMondayInKST();
         const fetchOptions: RequestInit = isMonday
             ? { cache: "no-store" }
             : {
-                next: {
-                    revalidate: REVALIDATE_TIME,
-                    tags: ["lunch-menu"],
-                },
-            };
+                  next: {
+                      revalidate: REVALIDATE_TIME,
+                      tags: ["lunch-menu"],
+                  },
+              };
 
         const response = await fetch(`${MENU_API_BASE_URL}/meal`, fetchOptions);
 
@@ -52,7 +54,7 @@ export const GetWeeklyLunch = async (): Promise<DayMenu[]> => {
         const kstNow = getKSTDate();
         const todayStr = getTodayKSTString(kstNow);
 
-        return Object.values(dailyMenus).map((item) => {
+        const days: DayMenu[] = Object.values(dailyMenus).map((item) => {
             // "2026-09-14" -> "09.14" 로 포맷 변환
             const formattedDate = item.date
                 ? item.date.slice(5).replace("-", ".")
@@ -69,8 +71,14 @@ export const GetWeeklyLunch = async (): Promise<DayMenu[]> => {
                 },
             };
         });
+
+        return {
+            days,
+            period: data?.period || "",
+            postDate: data?.post?.date || "",
+        };
     } catch (error) {
         console.error("Failed to fetch weekly lunch menu:", error);
-        return [];
+        return empty;
     }
 };

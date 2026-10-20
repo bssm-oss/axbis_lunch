@@ -1,4 +1,4 @@
-const CACHE_NAME = "axbis-lunch-v1";
+const CACHE_NAME = "axbis-lunch-v2";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -13,9 +13,9 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
       return Promise.all(
-        cacheNames.map((cache) => {
-          if (cache !== CACHE_NAME) {
-            return caches.delete(cache);
+        cacheNames.map((cacheName) => {
+          if (cacheName !== CACHE_NAME) {
+            return caches.delete(cacheName);
           }
         })
       );
@@ -25,9 +25,25 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
+  // 네트워크 우선: 성공한 GET 응답으로 캐시를 갱신해
+  // 오프라인 폴백이 항상 비교적 최신 상태를 유지하도록 한다.
   event.respondWith(
-    fetch(event.request).catch(() => {
-      return caches.match(event.request);
-    })
+    fetch(event.request)
+      .then((response) => {
+        if (
+          event.request.method === "GET" &&
+          response.ok &&
+          new URL(event.request.url).origin === self.location.origin
+        ) {
+          const clone = response.clone();
+          event.waitUntil(
+            caches
+              .open(CACHE_NAME)
+              .then((cache) => cache.put(event.request, clone))
+          );
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

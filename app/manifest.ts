@@ -7,8 +7,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "AXBIS 구내식당 오늘의 점심 식단표",
     start_url: "/",
     display: "standalone",
-    background_color: "#fafafa",
-    theme_color: "#ffffff",
+    background_color: "#0a0a0c",
+    theme_color: "#0a0a0c",
     orientation: "portrait",
     icons: [
       {
