@@ -6,7 +6,7 @@ import AxbisLogo from "./icons/AxbisLogo";
 
 export const dynamic = "force-dynamic";
 
-// 수동 갱신 버튼의 Server Action이 백엔드 크롤링(최대 60초)을 기다리므로 타임아웃 상향
+// 수동 갱신 Server Action이 백엔드 응답을 기다리므로 여유 있게 상향
 export const maxDuration = 60;
 
 function MenuLoadingFallback() {

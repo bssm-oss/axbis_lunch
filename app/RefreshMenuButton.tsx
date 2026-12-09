@@ -66,7 +66,7 @@ export default function RefreshMenuButton() {
 
             {isPending && (
                 <p className="text-xs text-neutral-400">
-                    이미지 분석이 포함되어 최대 1분까지 걸릴 수 있습니다
+                    서버에서 최신 데이터를 확인하는 중입니다
                 </p>
             )}
 
