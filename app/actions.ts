@@ -1,14 +1,16 @@
 "use server";
 
 import { revalidateTag } from "next/cache";
-import { MENU_API_BASE_URL } from "./api/menu";
+import { MENU_API_BASE_URL, matchesRestaurant, menuCacheTag } from "./api/menu";
+import { isRestaurant, type Restaurant } from "./restaurant";
+import type { MealResponse } from "./type/courses";
 
 /**
  * 수동 갱신 버튼(Server Action) 결과. 클라이언트 버튼 상태 표시에 사용된다.
  */
 export interface RefreshMenuResult {
     ok: boolean; // 요청/처리 자체가 성공했는지
-    refreshed: boolean; // 백엔드 강제 크롤링이 성공했는지
+    refreshed: boolean; // 선택한 식당의 저장 데이터를 확인했는지
     message: string; // 사용자에게 표시할 메시지
 }
 
@@ -22,15 +24,18 @@ export interface RefreshMenuResult {
  *   재사용하지 않고 반드시 백엔드에서 최신 커밋 데이터를 가져오도록 한다.
  *   (stale-while-revalidate 방지 - 수동 갱신은 즉시 반영이 필요)
  */
-export async function refreshLunchMenu(): Promise<RefreshMenuResult> {
+export async function refreshLunchMenu(restaurant: Restaurant): Promise<RefreshMenuResult> {
+    if (!isRestaurant(restaurant)) {
+        return { ok: false, refreshed: false, message: "식당을 선택해 주세요." };
+    }
     try {
-        const response = await fetch(`${MENU_API_BASE_URL}/meal/refresh`, {
+        const response = await fetch(`${MENU_API_BASE_URL}/meal/refresh?ps_db=${restaurant}`, {
             method: "POST",
             cache: "no-store",
         });
 
         // 성공/실패와 무관하게 수동 갱신 의도이므로 캐시를 만료시킨다
-        revalidateTag("lunch-menu", { expire: 0 });
+        revalidateTag(menuCacheTag(restaurant), { expire: 0 });
 
         if (!response.ok) {
             return {
@@ -40,9 +45,9 @@ export async function refreshLunchMenu(): Promise<RefreshMenuResult> {
             };
         }
 
-        const data: { refreshed?: boolean } = await response.json();
+        const data: { refreshed?: boolean; data?: MealResponse } = await response.json();
 
-        if (data?.refreshed) {
+        if (data?.refreshed && data.data && matchesRestaurant(data.data, restaurant)) {
             return {
                 ok: true,
                 refreshed: true,
@@ -53,7 +58,7 @@ export async function refreshLunchMenu(): Promise<RefreshMenuResult> {
         return {
             ok: true,
             refreshed: false,
-            message: "메뉴 데이터가 없습니다. GitHub Actions 크롤링을 확인해 주세요.",
+            message: "선택한 식당의 식단을 아직 불러올 수 없습니다.",
         };
     } catch (error) {
         console.error("Failed to force refresh lunch menu:", error);

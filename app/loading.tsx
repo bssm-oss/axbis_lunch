@@ -4,7 +4,7 @@ export default function Loading() {
       <main className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
         <div className="mb-10 text-center">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            오늘의 점심 메뉴
+            이번 주 식단
           </h1>
         </div>
 
@@ -14,7 +14,7 @@ export default function Loading() {
             메뉴를 불러오는 중입니다
           </h2>
           <p className="mt-2 text-sm text-neutral-500 max-w-md leading-relaxed">
-            첫 메뉴 호출 시 이미지 OCR 분석으로 인해 최대 1분 정도 소요될 수 있습니다. 잠시만 기다려 주세요.
+            저장된 식단을 확인하고 있습니다.
           </p>
         </div>
       </main>

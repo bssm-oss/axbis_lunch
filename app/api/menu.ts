@@ -1,9 +1,10 @@
+import type { Restaurant } from "../restaurant";
 import { DayMenu, MealResponse, WeeklyMenuPayload } from "../type/courses";
 
 // 백엔드(구내식 크롤러) API 기본 주소
-export const MENU_API_BASE_URL = "https://axbis-menu.vercel.app";
+export const MENU_API_BASE_URL = process.env.MENU_API_BASE_URL || "https://axbis-menu.vercel.app";
 
-const REVALIDATE_TIME = 3600; // 1시간 (CI가 매일 아침 10시에 메뉴 갱신하므로 최대 1시간 지연만 허용)
+const REVALIDATE_TIME = 3600; // 1시간
 
 /**
  * 한국 표준시(KST, UTC+9) 기준 Date 객체 반환
@@ -28,7 +29,16 @@ const getTodayKSTString = (kstDate: Date): string => {
     return `${y}-${m}-${d}`;
 };
 
-export const GetWeeklyLunch = async (): Promise<WeeklyMenuPayload> => {
+export const menuCacheTag = (restaurant: Restaurant) => `lunch-menu-${restaurant}`;
+
+// Older deployments may ignore ps_db and send the Works snapshot for both requests.
+export function matchesRestaurant(data: MealResponse, restaurant: Restaurant) {
+    const link = data.post?.link;
+    const source = link && URL.canParse(link) ? new URL(link).searchParams.get("ps_db") : null;
+    return source ? source === restaurant : restaurant === "b7";
+}
+
+export const GetWeeklyLunch = async (restaurant: Restaurant): Promise<WeeklyMenuPayload> => {
     const empty: WeeklyMenuPayload = { days: [], period: "", postDate: "" };
 
     try {
@@ -38,17 +48,18 @@ export const GetWeeklyLunch = async (): Promise<WeeklyMenuPayload> => {
             : {
                   next: {
                       revalidate: REVALIDATE_TIME,
-                      tags: ["lunch-menu"],
+                      tags: [menuCacheTag(restaurant)],
                   },
               };
 
-        const response = await fetch(`${MENU_API_BASE_URL}/meal`, fetchOptions);
+        const response = await fetch(`${MENU_API_BASE_URL}/meal?ps_db=${restaurant}`, fetchOptions);
 
         if (!response.ok) {
             throw new Error(`HTTP error! status: ${response.status}`);
         }
 
         const data: MealResponse = await response.json();
+        if (!matchesRestaurant(data, restaurant)) return empty;
         const dailyMenus = data?.daily_menus || {};
 
         const kstNow = getKSTDate();
@@ -64,16 +75,13 @@ export const GetWeeklyLunch = async (): Promise<WeeklyMenuPayload> => {
                 day: item.weekday,
                 date: formattedDate,
                 isToday: item.date === todayStr,
-                courses: item.courses || {
-                    "A코스": [],
-                    "B코스": [],
-                    "공통": [],
-                },
+                courses: item.courses ?? {},
             };
         });
 
         return {
             days,
+            isStale: data.is_stale,
             period: data?.period || "",
             postDate: data?.post?.date || "",
         };
