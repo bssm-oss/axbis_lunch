@@ -13,6 +13,7 @@ export interface DailyMenuItem {
 
 // 백엔드 /meal 엔드포인트 전체 응답 타입
 export interface MealResponse {
+    is_stale?: boolean;
     post?: {
         num: string;
         title: string;
@@ -37,6 +38,7 @@ export interface DayMenu {
 
 // GetWeeklyLunch 반환 타입: 요일 배열 + 메뉴 기간/게시일 메타데이터
 export interface WeeklyMenuPayload {
+    isStale?: boolean;
     days: DayMenu[];
     period: string; // 예: "26.10.19~10.23"
     postDate: string; // 예: "2026-10-20" (메뉴 게시물 작성일)

@@ -2,20 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 
-export interface DayMenu {
-    day: string; // 예: "월", "화", "수"
-    date: string; // 예: "10.14"
-    isToday?: boolean;
-    courses: {
-        "A코스"?: string[];
-        "B코스"?: string[];
-        "공통"?: string[];
-    };
-}
+import type { DayMenu } from "./type/courses";
 
 interface WeeklyMenuCarouselProps {
     weeklyData: DayMenu[];
     period?: string;
+    isStale?: boolean;
 }
 
 // 코스별 불릿 색상 (단색, 장식 없이 구분용)
@@ -32,6 +24,7 @@ const COURSE_ORDER = ["A코스", "B코스", "공통"];
 export default function WeeklyMenuCarousel({
     weeklyData,
     period,
+    isStale,
 }: WeeklyMenuCarouselProps) {
     const scrollRef = useRef<HTMLDivElement>(null);
 
@@ -102,7 +95,7 @@ export default function WeeklyMenuCarousel({
             {period && (
                 <div className="flex justify-center">
                     <span className="rounded-full border border-neutral-200 bg-white/70 px-3.5 py-1 text-xs font-medium text-neutral-500 backdrop-blur-xl">
-                        {period} 메뉴
+                        {period} 메뉴{isStale ? " · 이전 식단" : ""}
                     </span>
                 </div>
             )}
@@ -143,6 +136,7 @@ export default function WeeklyMenuCarousel({
                 {weeklyData.map((data, index) => {
                     const isActive = activeIndex === index;
                     const isToday = !!data.isToday;
+                    const entries = courseEntries(data);
 
                     return (
                         <div
@@ -178,7 +172,10 @@ export default function WeeklyMenuCarousel({
 
                                 {/* 식단 코스 목록 */}
                                 <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-                                    {courseEntries(data).map(
+                                    {entries.length === 0 && (
+                                        <p className="text-sm text-neutral-500">이 날짜에 등록된 메뉴가 없습니다.</p>
+                                    )}
+                                    {entries.map(
                                         ([courseName, items], courseIdx) => (
                                             <div
                                                 key={courseName}

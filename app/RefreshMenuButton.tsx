@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { Loader2, RefreshCw } from "lucide-react";
 import { refreshLunchMenu } from "./actions";
 
+import type { Restaurant } from "./restaurant";
+
 type Status = "idle" | "success" | "error";
 
 const STATUS_REVERT_MS = {
@@ -11,7 +13,7 @@ const STATUS_REVERT_MS = {
     error: 5000,
 } as const;
 
-export default function RefreshMenuButton() {
+export default function RefreshMenuButton({ restaurant }: { restaurant: Restaurant }) {
     const [isPending, startTransition] = useTransition();
     const [status, setStatus] = useState<Status>("idle");
     const [statusMessage, setStatusMessage] = useState("");
@@ -32,7 +34,7 @@ export default function RefreshMenuButton() {
         }
 
         startTransition(async () => {
-            const result = await refreshLunchMenu();
+            const result = await refreshLunchMenu(restaurant);
             const succeeded = result.ok && result.refreshed;
 
             setStatus(succeeded ? "success" : "error");
@@ -53,7 +55,7 @@ export default function RefreshMenuButton() {
             <button
                 onClick={handleRefresh}
                 disabled={isPending}
-                aria-label="메뉴 강제 갱신"
+                aria-label="선택한 식당 메뉴 새로고침"
                 className="inline-flex items-center gap-2 rounded-full border border-neutral-200 bg-white/70 px-5 py-2.5 text-sm font-semibold text-neutral-800 shadow-sm backdrop-blur-xl transition-all hover:bg-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
             >
                 {isPending ? (
